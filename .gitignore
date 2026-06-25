@@ -1,0 +1,25 @@
+# environment files — never commit secrets
+.env
+.env.local
+.env.*.local
+
+# os files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# pre-commit cache
+.pre-commit-cache/
+
+# docker
+docker-compose.override.yml
+
+# sensitive task definition files with secrets
+td.json
+td-new.json

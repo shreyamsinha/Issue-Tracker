@@ -1,0 +1,17 @@
+# Docker Compose for integration tests (local + CI)
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_pass
+      POSTGRES_DB: issue_tracker_test
+    ports:
+      - "5435:5432"
+    tmpfs:
+      - /var/lib/postgresql/data  # RAM-backed for speed
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_user -d issue_tracker_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 10

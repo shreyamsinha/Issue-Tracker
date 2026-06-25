@@ -1,0 +1,76 @@
+repos:
+
+# --- BACKEND ----------------------------------------------------------------------
+# Ruff: linting + formatting in one tool (instead of flake8 + isort + black)
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.15.11
+  hooks:
+    - id: ruff
+      args: [--fix]
+      files: ^backend/.*\.py$
+      stages: [pre-commit]        
+    - id: ruff-format
+      files: ^backend/.*\.py$
+      stages: [pre-commit]        
+      
+# Mypy : type checking (local hook so it uses the backend venv with all deps)
+- repo: local
+  hooks:
+    - id: mypy
+      name: mypy
+      entry: uv run --project backend mypy --config-file backend/pyproject.toml backend/
+      language: system
+      files: ^backend/.*\.py$
+      pass_filenames: false
+      stages: [pre-commit]        
+
+# Bandit: security linter , good for auth and database code
+- repo: https://github.com/PyCQA/bandit
+  rev: 1.9.4
+  hooks:
+      - id: bandit
+        files: ^backend/
+        args: ["-c", "backend/pyproject.toml"]
+        exclude: ^backend/tests/
+        stages: [pre-commit]        
+
+- repo: local
+  hooks:
+    - id: export-openapi
+      name: Export OpenAPI schema
+      entry: uv run --project backend python backend/scripts/export_openapi.py
+      language: system
+      pass_filenames: false
+      files: ^backend/app/(api|schemas|models)/.*\.py$
+      stages: [pre-commit]        
+
+# - Frontend ----------------------------------------------------------------------
+
+- repo: local
+  hooks:
+    - id: eslint
+      name: eslint (frontend)
+      entry: bash -c 'cd frontend && npx pnpm lint'
+      language: system
+      files: ^frontend/.*\.(js|jsx|ts|tsx)$
+      pass_filenames: false
+      stages: [pre-commit]
+
+# If you use prettier:
+- repo: https://github.com/rbubley/mirrors-prettier
+  rev: v3.2.5
+  hooks:
+    - id: prettier
+      files: ^frontend/.*\.(js|jsx|ts|tsx|css|md)$
+      stages: [pre-commit]
+      
+# - Shared ----------------------------------------------------------------------
+
+- repo: local
+  hooks:
+    - id: commit-msg-format
+      name: Check commit message format
+      entry: python scripts/check_commit_msg.py
+      language: system
+      stages: [commit-msg]
+      always_run: true
